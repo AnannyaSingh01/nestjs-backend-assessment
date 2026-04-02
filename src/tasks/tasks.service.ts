@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Task } from './task.entity';
 import { CreateTaskDto, UpdateTaskDto } from './dto/tasks.dto';
+import { GetTasksFilterDto } from './dto/get-tasks-filter.dto';
 import { User } from '../users/user.entity';
 
 @Injectable()
@@ -12,8 +13,13 @@ export class TasksService {
     private tasksRepository: Repository<Task>,
   ) {}
 
-  async getTasks(user: User): Promise<Task[]> {
-    return this.tasksRepository.find({ where: { user: { id: user.id } } });
+  async getTasks(filterDto: GetTasksFilterDto, user: User): Promise<Task[]> {
+    const { limit = 10, offset = 0 } = filterDto;
+    return this.tasksRepository.find({
+      where: { user: { id: user.id } },
+      take: limit,
+      skip: offset,
+    });
   }
 
   async getTaskById(id: string, user: User): Promise<Task> {
@@ -34,7 +40,7 @@ export class TasksService {
     
     await this.tasksRepository.save(task);
     // Don't return user object in response
-    delete task.user;
+    delete (task as any).user;
     return task;
   }
 

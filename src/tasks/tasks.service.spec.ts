@@ -34,8 +34,8 @@ describe('TasksService', () => {
   describe('getTasks', () => {
     it('gets all tasks from the repository for a given user', async () => {
       tasksRepository.find.mockResolvedValue('someTasks');
-      const result = await tasksService.getTasks(mockUser);
-      expect(tasksRepository.find).toHaveBeenCalledWith({ where: { user: { id: mockUser.id } } });
+      const result = await tasksService.getTasks({ limit: 10, offset: 0 }, mockUser);
+      expect(tasksRepository.find).toHaveBeenCalledWith({ where: { user: { id: mockUser.id } }, take: 10, skip: 0 });
       expect(result).toEqual('someTasks');
     });
   });

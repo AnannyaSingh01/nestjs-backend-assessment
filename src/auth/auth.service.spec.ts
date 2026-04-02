@@ -5,6 +5,12 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UnauthorizedException } from '@nestjs/common';
 
+jest.mock('bcrypt', () => ({
+  genSalt: jest.fn(),
+  hash: jest.fn(),
+  compare: jest.fn(),
+}));
+
 const mockUsersService = () => ({
   create: jest.fn(),
   findByEmail: jest.fn(),
@@ -45,7 +51,7 @@ describe('AuthService', () => {
   describe('login', () => {
     it('returns an access token for valid credentials', async () => {
       // Mock bcrypt
-      jest.spyOn(bcrypt, 'compare').mockImplementation(async () => true);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
       usersService.findByEmail.mockResolvedValue({ email: 'test@test.com', passwordHash: 'hash', id: 'uuid' });
       jwtService.sign.mockReturnValue('someToken');
 
@@ -55,7 +61,7 @@ describe('AuthService', () => {
     });
 
     it('throws UnauthorizedException for invalid credentials', async () => {
-      jest.spyOn(bcrypt, 'compare').mockImplementation(async () => false);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
       usersService.findByEmail.mockResolvedValue({ email: 'test@test.com', passwordHash: 'hash', id: 'uuid' });
 
       await expect(authService.login({ email: 'test@test.com', password: 'wrongpassword' }))

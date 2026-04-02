@@ -23,7 +23,7 @@ import { Task } from './tasks/task.entity';
         password: configService.get<string>('DB_PASS', 'nestpassword'),
         database: configService.get<string>('DB_NAME', 'nestdb'),
         entities: [User, Task],
-        synchronize: true, // Auto-create schemas in development
+        synchronize: process.env.NODE_ENV !== 'production', // Prevent auto-drops in prod
       }),
     }),
     UsersModule,
